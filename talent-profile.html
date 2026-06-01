@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>一页纸人才画像 — One-page Talent Profile</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  <style>
+/* ============================================================
+   一页纸人才画像 — Modern NetEase Style
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --accent: #2b6cb0;
+  --accent-light: #ebf4ff;
+  --accent-muted: #f7faff;
+  --green: #00b578;
+  --green-bg: #e8faf3;
+  --amber: #f5a623;
+  --amber-bg: #fff9ed;
+  --red: #e63e31;
+  --red-bg: #fff1f0;
+  --text: #222222;
+  --text-secondary: #555555;
+  --text-muted: #999999;
+  --border: #eeeeee;
+  --border-light: #f5f5f5;
+  --bg-page: #f8f9fb;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f9fafb;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 2px 12px rgba(0,0,0,0.06);
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.04);
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+body {
+  font-family: var(--font);
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg-page);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.section {
+  animation: fadeUp 0.4s ease both;
+}
+.section:nth-child(2) { animation-delay: 0.05s; }
+.section:nth-child(3) { animation-delay: 0.10s; }
+.section:nth-child(4) { animation-delay: 0.15s; }
+.section:nth-child(5) { animation-delay: 0.20s; }
+
+.header {
+  animation: fadeUp 0.5s ease both;
+}
+
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 24px;
+}
+
+.header {
+  background: var(--bg-surface);
+  border-radius: var(--radius);
+  padding: 16px 24px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+  border-top: 3px solid var(--accent);
+}
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 14px;
+}
+
+.header-title h1 {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.5px;
+}
+
+.header-title .subtitle {
+  font-weight: 300;
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-left: 4px;
+}
+
+.header-for {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.header-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.meta-sep { margin: 0 5px; color: var(--border); }
+
+.header-info {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px 20px;
+  font-size: 13px;
+  padding: 14px 16px;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.header-info .info-item {
+  display: flex;
+  gap: 4px;
+}
+
+.header-info .info-label { color: var(--text-muted); flex-shrink: 0; }
+
+.header-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px 100px;
+  font-size: 13px;
+}
+
+.header-info-grid .info-item {
+  display: flex;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.header-info-grid .info-label { color: var(--text-muted); flex-shrink: 0; }
+
+.section {
+  background: var(--bg-surface);
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+
+.section-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  letter-spacing: 0.3px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-title::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 16px;
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+.card {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+}
+
+.card-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+/* Part 1 */
+.p1-grid {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.p1-left {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.p1-left .card:last-child { flex: 1; }
+.p1-right .card { height: 100%; }
+
+.perf-history-inner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.perf-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.perf-row .perf-label { color: var(--text-secondary); flex-shrink: 0; font-size: 12px; }
+
+.perf-text {
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.perf-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 4px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  flex-shrink: 0;
+}
+.perf-dot.A  { background: var(--green); }
+.perf-dot.B  { background: #4a90d9; }
+.perf-dot.Bp { background: #4a90d9; }
+.perf-dot.C  { background: var(--amber); color: #fff; }
+
+.perf-sep { color: var(--text-muted); font-size: 12px; margin: 0 1px; }
+
+.ib-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 4px 0 2px;
+}
+
+.ib-ax-h {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.6px;
+  opacity: 0.8;
+}
+
+.ib-mid {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.ib-ax-side {
+  writing-mode: vertical-rl;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.6px;
+  opacity: 0.8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.ib-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 7fr 3fr;
+  border: 1.5px solid rgba(43,108,176,0.2);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  min-height: 240px;
+}
+
+.ib-cell {
+  padding: 10px 12px;
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+}
+.ib-cell:nth-child(1),
+.ib-cell:nth-child(2) {
+  background: var(--bg-surface);
+  border-bottom: 2px solid rgba(43,108,176,0.15);
+}
+.ib-cell:nth-child(3),
+.ib-cell:nth-child(4) {
+  background: rgba(43,108,176,0.03);
+}
+.ib-cell:nth-child(1),
+.ib-cell:nth-child(3) {
+  border-right: 2px solid rgba(43,108,176,0.15);
+}
+
+.ib-cell-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 5px;
+  text-align: center;
+}
+
+.ib-cell-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  justify-content: center;
+  align-items: center;
+  flex: 1;
+}
+
+.iq-item-row {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text);
+  white-space: nowrap;
+  padding: 4px 6px;
+}
+
+.iq-dot {
+  display: inline-block;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.iq-dot.green  { background: #22c55e; }
+.iq-dot.yellow { background: #fbbf24; }
+.iq-dot.red    { background: #ef4444; }
+
+.analysis-card .al-item {
+  margin-bottom: 8px;
+}
+.analysis-card .al-item:last-child { margin-bottom: 0; }
+
+.analysis-card .al-label {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 2px;
+  color: var(--text);
+}
+.analysis-card .al-label.green  { color: var(--text); }
+.analysis-card .al-label.yellow { color: var(--text); }
+.analysis-card .al-label.red    { color: var(--text); }
+.analysis-card .al-label.blue   { color: var(--text); }
+
+.analysis-card .al-text {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.chart-container    { width: 100%; height: 380px; }
+.chart-container-sm { height: 160px; }
+.chart-container-md { height: 220px; }
+
+/* Part 2 */
+.p2-grid {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.p2-left .card { height: 100%; }
+
+.p2-right {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.p2-right .card:last-child { flex: 1; }
+
+/* Part 3 */
+.p3-grid {
+  display: grid;
+  grid-template-columns: 3fr 1fr 300px;
+  gap: 10px;
+  align-items: stretch;
+}
+.p3-grid > div > .card { height: 100%; }
+
+.level-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.level-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 14px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.level-tag.high { background: var(--green-bg); color: var(--green); }
+.level-tag.mid  { background: var(--amber-bg); color: var(--amber); }
+.level-tag.low  { background: var(--red-bg); color: var(--red); }
+
+.level-tags-vertical {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.level-tag-lg {
+  padding: 8px 24px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  min-width: 80px;
+}
+
+.summary-text {
+  margin-top: 10px;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-sm);
+}
+
+/* Part 4 */
+.p4-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.p4-grid .card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.tag-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 12px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--accent-light);
+  color: var(--accent);
+}
+
+.tag.industry { background: var(--accent-light); color: var(--accent); }
+.tag.market   { background: var(--green-bg); color: var(--green); }
+.tag.duration { background: var(--amber-bg); color: var(--amber); }
+
+.tag .tag-src {
+  font-size: 9px;
+  opacity: 0.5;
+  padding: 1px 4px;
+  background: rgba(0,0,0,0.05);
+  border-radius: 2px;
+}
+
+.dev-intent {
+  font-size: 12px;
+  display: flex;
+  gap: 12px;
+}
+.dev-intent .di-item { flex: 1; }
+.dev-intent .di-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 1px;
+}
+.dev-intent .di-text { color: var(--text-secondary); }
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .p1-grid, .p2-grid, .p3-grid { grid-template-columns: 1fr; }
+  .p4-grid { grid-template-columns: 1fr 1fr; }
+  .header-info { grid-template-columns: repeat(3, 1fr); }
+  .ib-grid { min-height: 220px; }
+  .chart-container { height: 300px; }
+}
+
+@media (max-width: 600px) {
+  .page { padding: 8px; }
+  .section { padding: 10px 12px; }
+  .header { padding: 12px 0 10px; }
+  .header-info { grid-template-columns: repeat(2, 1fr); }
+  .p4-grid { grid-template-columns: 1fr; }
+  .p1-grid { grid-template-columns: 1fr; }
+  .chart-container { height: 240px; }
+  .chart-container-sm { height: 180px; }
+  .chart-container-md { height: 180px; }
+  .ib-grid { min-height: 200px; }
+}
+
+@media print {
+  body { background: #fff; font-size: 10px; }
+  .page { max-width: 100%; padding: 0; }
+  .section { box-shadow: none; break-inside: avoid; margin-bottom: 6px; padding: 8px 12px; }
+  .header { border-bottom-width: 2px; padding: 10px 0 8px; }
+  .section-title { font-size: 11px; margin-bottom: 8px; }
+  .chart-container { height: 200px !important; }
+  .chart-container-sm { height: 140px !important; }
+  .chart-container-md { height: 160px !important; }
+  .ib-grid { min-height: 200px; }
+  @page { margin: 10mm; size: A4 landscape; }
+}
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-info" id="headerInfo"></div>
+    </header>
+
+    <!-- Part 1 -->
+    <section class="section part1">
+      <h2 class="section-title">Part 1: 动力、绩效 一览图</h2>
+      <div class="p1-grid">
+        <div class="p1-left">
+          <div class="card iceberg-overview" id="icebergOverview"></div>
+          <div class="card perf-history" id="perfHistory"></div>
+        </div>
+        <div class="p1-right">
+          <div class="card analysis-card" id="p1Analysis"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Part 2 -->
+    <section class="section part2">
+      <h2 class="section-title">Part 2: 冰山上 · 能力</h2>
+      <div class="p2-grid">
+        <div class="p2-left">
+          <div class="card chart-card">
+            <h3 class="card-title">专业能力评估</h3>
+            <div class="chart-container" id="chartProfessional"></div>
+          </div>
+        </div>
+        <div class="p2-right">
+          <div class="card chart-card">
+            <h3 class="card-title">AI 应用能力</h3>
+            <div class="chart-container chart-container-sm" id="chartAI"></div>
+          </div>
+          <div class="card analysis-card" id="p2Analysis"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Part 3 -->
+    <section class="section part3">
+      <h2 class="section-title">Part 3: 冰山下 · 人才观 · 底层素质</h2>
+      <div class="p3-grid">
+        <div class="p3-left">
+          <div class="card chart-card">
+            <h3 class="card-title">人才观</h3>
+            <div class="chart-container chart-container-md" id="chartTasted"></div>
+            <div class="level-tags" id="tastedLevels"></div>
+          </div>
+        </div>
+        <div class="p3-mid">
+          <div class="card">
+            <h3 class="card-title">底层素质</h3>
+            <div class="level-tags" id="traitLevels"></div>
+          </div>
+        </div>
+        <div class="p3-right">
+          <div class="card analysis-card" id="p3Analysis"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Part 4 -->
+    <section class="section part4">
+      <h2 class="section-title">Part 4: 量化信息</h2>
+      <div class="p4-grid">
+        <div class="card">
+          <h3 class="card-title">经验标</h3>
+          <div class="tag-group" id="expTags"></div>
+        </div>
+        <div class="card">
+          <h3 class="card-title">技能标</h3>
+          <div class="tag-group" id="skillTags"></div>
+        </div>
+        <div class="card p4-dev">
+          <h3 class="card-title">发展意向标</h3>
+          <div id="devIntent"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+// ===== Data =====
+const profileData = {
+  basicInfo: {
+    name: '张明远',
+    department: '人力资源部',
+    position: 'HRBP',
+    rank: 'P7',
+    group: 'T1',
+    tenure: '4年',
+    onboardDuration: '3个月',
+    manager: '李志强',
+    generatedDate: '2026-05-29',
+    version: 'v2.1',
+  },
+  performance: {
+    currentYear: { grade: 'A', date: '2025-12-31' },
+    lastYear: { grade: 'B+', date: '2024-12-31' },
+    recentCycles: [
+      { grade: 'A', date: '2025-12-31' },
+      { grade: 'B+', date: '2025-07-31' },
+      { grade: 'B+', date: '2024-12-31' },
+    ],
+  },
+  icebergOverview: {
+    Q1: {
+      label: '专业能力',
+      position: '上左',
+      items: [
+        { name: '业务思维', status: 'green' },
+        { name: '组建高效团队', status: 'yellow' },
+        { name: '问题发现与解决', status: 'green' },
+        { name: '影响与引导', status: 'yellow' },
+        { name: '变革管理', status: 'red' },
+      ],
+    },
+    Q2: {
+      label: 'AI能力',
+      position: '上右',
+      items: [
+        { name: 'AI应用能力', status: 'green' },
+      ],
+    },
+    Q3: {
+      label: '人才观',
+      position: '下左',
+      items: [
+        { name: '审美力', status: 'green' },
+        { name: '洞察力', status: 'green' },
+        { name: '标准力', status: 'yellow' },
+        { name: '结构力', status: 'green' },
+        { name: '判断力', status: 'yellow' },
+        { name: '自驱力', status: 'red' },
+      ],
+    },
+    Q4: {
+      label: '底层素质',
+      position: '下右',
+      items: [
+        { name: '同理心', status: 'green' },
+        { name: '开放性', status: 'yellow' },
+        { name: '韧性', status: 'green' },
+      ],
+    },
+  },
+  professionalSkills: [
+    { category: '业务思维', level: 3.2, subItems: [{ name: '业务理解', level: 3.5 }, { name: '行业洞察', level: 3.0 }, { name: '战略思维', level: 3.2 }] },
+    { category: '组建高效团队', level: 2.4, subItems: [{ name: '人才审美', level: 2.8 }, { name: '人才发展', level: 2.0 }, { name: '排兵布阵', level: 2.5 }, { name: '团队激发', level: 2.6 }, { name: '文化牵引', level: 2.2 }] },
+    { category: '问题发现与解决', level: 3.0, subItems: [{ name: '问题发现', level: 3.5 }, { name: '问题解决', level: 2.8 }] },
+    { category: '影响与引导', level: 2.6, subItems: [{ name: '伙伴关系', level: 2.5 }, { name: '引导促动', level: 3.0 }, { name: '管理教练', level: 2.3 }] },
+    { category: '变革管理', level: 2.0, subItems: [{ name: '变革识别与规划', level: 2.0 }, { name: '变革推动与落地', level: 2.2 }] },
+  ],
+  aiSkills: { current: 3.5, teamAvg: 2.8, required: 4.0 },
+  part2Analysis: {
+    strengths: '业务思维强，用户洞察能力突出，能够从数据中快速发现增长机会。',
+    weaknesses: '变革管理能力偏弱，创新推动经验不足；团队组建方面的人才审美和排兵布阵有待提升。',
+    risks: '当前岗位对AI能力要求(L4.0)高于实际水平(L3.5)，短期内需加速AI工具链应用学习。',
+    seeds: '建议参与跨业务线创新项目积累变革经验；安排AI应用专项培训；加强人才梯队建设实践。',
+  },
+  tastedLevels: { '审美力': '高', '洞察力': '高', '标准力': '中', '结构力': '高', '判断力': '中', '自驱力': '低' },
+  traitLevels: { '同理心': '高', '开放性': '中', '韧性': '高' },
+  part3Analysis: {
+    strengths: '同理心强，能够深入理解用户和团队成员的需求，在跨团队协作中有效化解摩擦达成共识；韧性强，面对项目挫折和高强度压力能保持稳定输出。',
+    weaknesses: '开放性中等，偶尔对非传统方案持保守态度，探索创新路径时容易受既有经验束缚；自驱力偏低，在缺乏清晰目标时容易陷入被动执行，决策力偏弱影响推进节奏。',
+    advice: '建议在非核心项目中刻意练习快速决策，培养"先行动再迭代"的习惯；多接触跨界案例提升开放性；同时建议设定阶段性挑战目标，通过正向反馈循环激发内在驱动力。',
+    tastedSummary: '审美力与洞察力表现突出(高)，结构力扎实(高)。标准力与判断力处于中等水平，自驱力是当前主要短板(低)，需重点关注。',
+    traitSummary: '同理心和韧性表现优秀(高)，能够在复杂人际场景和压力环境下保持稳定。开放性中等，建议拓宽视野、主动接受新方法论以提升适应力。',
+  },
+  tags: {
+    experience: [
+      { label: '互联网', type: 'industry' },
+      { label: '游戏', type: 'industry' },
+      { label: '电商', type: 'industry' },
+      { label: '用户增长', type: 'market' },
+      { label: '国内', type: 'market' },
+      { label: '出海', type: 'market' },
+      { label: '8年+', type: 'duration' },
+    ],
+    skills: [
+      { label: '用户研究', source: 'CV' },
+      { label: '数据分析', source: 'CV' },
+      { label: 'SQL', source: 'CV' },
+      { label: 'A/B测试', source: 'CPP' },
+      { label: '增长策略', source: '绩效' },
+      { label: '敏捷项目管理', source: 'CV' },
+      { label: 'Figma', source: 'CV' },
+      { label: '数据看板搭建', source: '绩效' },
+    ],
+    development: {
+      passion: '热爱游戏行业，有长期深耕意愿；对策略类和RPG品类有深度理解。',
+      aspirations: '期望在2-3年内成长为产品总监，希望获得更多跨团队管理经验。',
+      satisfaction: '当前满意度中等偏高，主要不满在于资源支持不足和横向协作效率。',
+    },
+  },
+};
+
+// ===== App =====
+(function () {
+  'use strict';
+
+  const d = profileData;
+
+  function levelToNum(level) {
+    if (level === '高') return 3;
+    if (level === '中') return 2;
+    return 1;
+  }
+
+  function levelClass(level) {
+    if (level === '高') return 'high';
+    if (level === '中') return 'mid';
+    return 'low';
+  }
+
+  function levelLabel(level) {
+    if (level === '高') return '高';
+    if (level === '中') return '中';
+    return '低';
+  }
+
+  function renderHeader() {
+    var info = d.basicInfo;
+    var html = '<div style="display:flex;align-items:center;gap:60px;">';
+    html += '<div style="font-size:24px;font-weight:700;flex-shrink:0;">' + info.name + '</div>';
+    html += '<div class="header-info-grid" style="flex:1;">';
+    html += '<div class="info-item"><span class="info-label">部门:</span><span>' + info.department + '</span></div>';
+    html += '<div class="info-item"><span class="info-label">岗位:</span><span>' + info.position + '</span></div>';
+    html += '<div class="info-item"><span class="info-label">职级:</span><span>' + info.rank + '</span></div>';
+    html += '<div class="info-item"><span class="info-label">主管:</span><span>' + info.manager + '</span></div>';
+    html += '<div class="info-item"><span class="info-label">群体标签:</span><span>' + info.group + '</span></div>';
+    html += '<div class="info-item"><span class="info-label">在岗时长:</span><span>' + info.tenure + '</span></div>';
+    html += '</div>';
+    html += '</div>';
+    document.getElementById('headerInfo').innerHTML = html;
+  }
+
+  function dotClass(grade) {
+    return grade.replace(/\+/g, 'p');
+  }
+
+  function renderPerfHistory() {
+    var perf = d.performance;
+    var html = '<h3 class="card-title">绩效</h3>';
+    html += '<div class="perf-history-inner">';
+    html += '<div class="perf-row"><span class="perf-label">当年</span><span class="perf-text">' + perf.currentYear.grade + '（' + perf.currentYear.date + '）</span></div>';
+    html += '<div class="perf-row"><span class="perf-label">上一年</span><span class="perf-text">' + perf.lastYear.grade + '（' + perf.lastYear.date + '）</span></div>';
+    html += '<div class="perf-row"><span class="perf-label">最近三次</span><span class="perf-text">' +
+      perf.recentCycles.map(function (c) {
+        return c.grade + '（' + c.date + '）';
+      }).join(' - ') + '</span></div>';
+    html += '</div>';
+    document.getElementById('perfHistory').innerHTML = html;
+  }
+
+  function renderIcebergOverview() {
+    var quadrants = d.icebergOverview;
+    var html = '<h3 class="card-title">冰山概览</h3>';
+    html += '<div class="ib-wrap">';
+    html += '<div class="ib-ax-h">冰山上（显性）</div>';
+    html += '<div class="ib-mid">';
+    html += '<div class="ib-ax-side">能力 · 技能</div>';
+    html += '<div class="ib-grid">';
+    ['Q1', 'Q2', 'Q3', 'Q4'].forEach(function (q) {
+      var qd = quadrants[q];
+      html += '<div class="ib-cell"><div class="ib-cell-title">' + qd.label + '</div><div class="ib-cell-body">';
+      qd.items.forEach(function (item) {
+        html += '<span class="iq-item-row"><span class="iq-dot ' + item.status + '"></span>' + item.name + '</span>';
+      });
+      html += '</div></div>';
+    });
+    html += '</div>';
+    html += '<div class="ib-ax-side">素质 · 特质</div>';
+    html += '</div>';
+    html += '<div class="ib-ax-h">冰山下（隐性）</div>';
+    html += '</div>';
+    document.getElementById('icebergOverview').innerHTML = html;
+  }
+
+  function renderP1Analysis() {
+    var html =
+      '<div class="al-item"><div class="al-label green">优势</div><div class="al-text">冰山底层素质整体扎实，同理心与韧性突出，具备面对复杂人际场景和高压环境的稳定输出能力。审美力与洞察力领先，结构力扎实，在用户洞察和商业敏感度上表现出色。</div></div>' +
+      '<div class="al-item"><div class="al-label yellow">不足</div><div class="al-text">决策力与自驱力是冰山下素质的主要短板，在模糊场景下容易犹豫，缺乏主动破局的驱动力。变革管理能力偏弱，创新推动经验不足。</div></div>' +
+      '<div class="al-item"><div class="al-label red">风险</div><div class="al-text">决策力短板可能制约专业能力向实际绩效的转化，导致在需要快速判断的关键项目上错失机会。自驱力不足可能导致在低监督环境中绩效产出不稳定。</div></div>' +
+      '<div class="al-item"><div class="al-label blue">发展建议</div><div class="al-text">从培养角度：安排变革管理专项培训，参与跨业务线创新项目积累经验；从激发角度：给予高自主权项目，设定有挑战性的短期目标以激发内驱力；是否要劣汰：当前无需劣汰，但需在6个月内观察决策力和自驱力的改善情况。</div></div>';
+    document.getElementById('p1Analysis').innerHTML = html;
+  }
+
+  var professionalChartInstance = null;
+  var expandedCategory = null;
+
+  function buildChartData() {
+    var categories = [];
+    var values = [];
+    var itemStyles = [];
+
+    d.professionalSkills.forEach(function (sk) {
+      categories.push(sk.category);
+      values.push(sk.level);
+      itemStyles.push({ isParent: true });
+
+      if (expandedCategory === sk.category) {
+        sk.subItems.forEach(function (sub) {
+          categories.push('  └ ' + sub.name);
+          values.push(sub.level);
+          itemStyles.push({ isParent: false });
+        });
+      }
+    });
+
+    return { categories: categories, values: values, itemStyles: itemStyles };
+  }
+
+  function renderProfessionalChart() {
+    var dom = document.getElementById('chartProfessional');
+    if (professionalChartInstance) {
+      professionalChartInstance.dispose();
+    }
+    professionalChartInstance = echarts.init(dom);
+
+    var chartData = buildChartData();
+    var cats = chartData.categories;
+    var vals = chartData.values;
+    var styles = chartData.itemStyles;
+
+    var option = {
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        formatter: function (params) {
+          return params[0].name.replace(/^\s*└\s*/, '') + '<br/>等级: L' + params[0].value.toFixed(1);
+        },
+      },
+      grid: { left: 110, right: 50, top: 10, bottom: 25 },
+      xAxis: {
+        type: 'value', min: 0, max: 4, interval: 1,
+        axisLabel: { fontSize: 12, show: true, formatter: 'L{value}' },
+        splitLine: { lineStyle: { color: '#f0f0f3' } },
+      },
+      yAxis: {
+        type: 'category', data: cats, inverse: true,
+        axisLabel: {
+          formatter: function (_value, index) {
+            var isParent = styles[index] && styles[index].isParent;
+            return isParent ? '{parent|' + _value + '}' : '{child|' + _value + '}';
+          },
+          rich: {
+            parent: { fontSize: 14, fontWeight: 'bold', color: '#222222' },
+            child: { fontSize: 12, fontWeight: 'normal', color: '#999999' },
+          },
+        },
+        axisLine: { show: false },
+        axisTick: { show: false },
+      },
+      series: [{
+        type: 'bar',
+        data: vals.map(function (v, i) {
+          var isParent = styles[i] && styles[i].isParent;
+          return {
+            value: v,
+            itemStyle: {
+              color: isParent ? '#2b6cb0' : 'rgba(43,108,176,0.25)',
+              borderRadius: isParent ? [0, 4, 4, 0] : [0, 3, 3, 0],
+            },
+          };
+        }),
+        barWidth: 18,
+        label: { show: true, position: 'right', fontSize: 11, color: '#555', formatter: function (p) { return 'L' + p.value.toFixed(1); } },
+        emphasis: { itemStyle: { color: '#1e5494' } },
+      }],
+    };
+
+    professionalChartInstance.setOption(option);
+
+    professionalChartInstance.off('click');
+    professionalChartInstance.on('click', function (params) {
+      var cleanName = params.name.replace(/^\s*└\s*/, '');
+      var isParent = d.professionalSkills.some(function (sk) {
+        return sk.category === cleanName && sk.subItems && sk.subItems.length > 0;
+      });
+      if (!isParent) return;
+
+      if (expandedCategory === cleanName) { expandedCategory = null; }
+      else { expandedCategory = cleanName; }
+
+      var domEl = document.getElementById('chartProfessional');
+      var h;
+      if (expandedCategory) {
+        var totalItems = d.professionalSkills.length + d.professionalSkills.find(function (sk) { return sk.category === expandedCategory; }).subItems.length;
+        h = Math.max(450, totalItems * 36);
+      } else { h = 450; }
+      domEl.style.height = h + 'px';
+      professionalChartInstance.resize();
+      renderProfessionalChart();
+    });
+
+    var totalBars = cats.length;
+    var h = Math.max(450, totalBars * 36);
+    dom.style.height = h + 'px';
+    professionalChartInstance.resize();
+  }
+
+  function renderAIChart() {
+    var dom = document.getElementById('chartAI');
+    var chart = echarts.init(dom);
+    var ai = d.aiSkills;
+
+    var option = {
+      tooltip: { trigger: 'axis' },
+      legend: { data: ['当前能力', '团队平均水平', '当前岗位需求'], bottom: 0, textStyle: { fontSize: 10 }, itemWidth: 12, itemGap: 6 },
+      grid: { left: 35, right: 15, top: 10, bottom: 42 },
+      xAxis: { type: 'category', data: ['AI应用能力'], axisLabel: { fontSize: 12 } },
+      yAxis: { type: 'value', min: 0, max: 5, axisLabel: { fontSize: 12 }, splitLine: { lineStyle: { color: '#f0f0f3' } } },
+      series: [
+        { name: '当前能力', type: 'bar', data: [ai.current], itemStyle: { color: '#2b6cb0', borderRadius: [4, 4, 0, 0] }, barWidth: 24, label: { show: true, position: 'top', fontSize: 12, fontWeight: 600, formatter: 'L{c}' } },
+        { name: '团队平均水平', type: 'bar', data: [ai.teamAvg], itemStyle: { color: '#999999', borderRadius: [4, 4, 0, 0] }, barWidth: 24, label: { show: true, position: 'top', fontSize: 10, formatter: 'L{c}' } },
+        { name: '当前岗位需求', type: 'bar', data: [ai.required], itemStyle: { color: '#f5f5f5', borderColor: '#2b6cb0', borderWidth: 2, borderType: 'dashed', borderRadius: [4, 4, 0, 0] }, barWidth: 24, label: { show: true, position: 'top', fontSize: 10, formatter: 'L{c}' } },
+      ],
+    };
+
+    chart.setOption(option);
+    window.addEventListener('resize', function () { chart.resize(); });
+  }
+
+  function renderP2Analysis() {
+    var a = d.part2Analysis;
+    var html =
+      '<div class="al-item"><div class="al-label green">优势</div><div class="al-text">' + a.strengths + '</div></div>' +
+      '<div class="al-item"><div class="al-label yellow">不足</div><div class="al-text">' + a.weaknesses + '</div></div>' +
+      '<div class="al-item"><div class="al-label red">风险</div><div class="al-text">' + a.risks + '</div></div>' +
+      '<div class="al-item"><div class="al-label blue">发展建议</div><div class="al-text">' + a.seeds + '</div></div>';
+    document.getElementById('p2Analysis').innerHTML = html;
+  }
+
+  function renderTastedRadar() {
+    var dom = document.getElementById('chartTasted');
+    var chart = echarts.init(dom);
+
+    var keys = Object.keys(d.tastedLevels);
+    var values = keys.map(function (k) { return levelToNum(d.tastedLevels[k]); });
+
+    var option = {
+      tooltip: { trigger: 'axis', formatter: function (p) { return p.name + ': ' + levelLabel(d.tastedLevels[p.name]); } },
+      legend: { show: false },
+      radar: {
+        center: ['50%', '52%'], radius: '65%',
+        indicator: keys.map(function (k) { return { name: k, max: 3 }; }),
+        axisName: { fontSize: 12, color: '#6b7280' },
+        shape: 'circle', splitNumber: 3,
+        splitArea: { areaStyle: { color: ['rgba(43,108,176,0.01)', 'rgba(43,108,176,0.01)', 'rgba(43,108,176,0.01)'] } },
+        axisLine: { lineStyle: { color: '#eeeeee' } },
+        splitLine: { lineStyle: { color: '#eeeeee' } },
+      },
+      series: [{
+        type: 'radar',
+        data: [{ value: values, name: '人才观', areaStyle: { color: 'rgba(43,108,176,0.08)' }, lineStyle: { color: '#2b6cb0', width: 2 }, itemStyle: { color: '#2b6cb0' }, symbol: 'circle', symbolSize: 6 }],
+      }],
+    };
+
+    chart.setOption(option);
+    window.addEventListener('resize', function () { chart.resize(); });
+  }
+
+  function renderTastedLevels() {
+    var keys = Object.keys(d.tastedLevels);
+    var html = keys.map(function (k) {
+      var lv = d.tastedLevels[k];
+      return '<span class="level-tag ' + levelClass(lv) + '">' + k + ': ' + lv + '</span>';
+    }).join('');
+    html += '<div class="summary-text">' + d.part3Analysis.tastedSummary + '</div>';
+    document.getElementById('tastedLevels').innerHTML = html;
+  }
+
+  function renderTraitLevels() {
+    var keys = Object.keys(d.traitLevels);
+    var html = '<div class="level-tags" style="flex-direction:column;align-items:stretch;">';
+    html += keys.map(function (k) {
+      var lv = d.traitLevels[k];
+      return '<span class="level-tag ' + levelClass(lv) + '" style="justify-content:center;">' + k + ': ' + lv + '</span>';
+    }).join('');
+    html += '</div>';
+    html += '<div class="summary-text">' + d.part3Analysis.traitSummary + '</div>';
+    document.getElementById('traitLevels').innerHTML = html;
+  }
+
+  function renderP3Analysis() {
+    var a = d.part3Analysis;
+    var html =
+      '<div class="al-item"><div class="al-label green">优势</div><div class="al-text">' + a.strengths + '</div></div>' +
+      '<div class="al-item"><div class="al-label yellow">不足</div><div class="al-text">' + a.weaknesses + '</div></div>' +
+      '<div class="al-item"><div class="al-label blue">发展建议</div><div class="al-text">' + a.advice + '</div></div>';
+    document.getElementById('p3Analysis').innerHTML = html;
+  }
+
+  function renderExperienceTags() {
+    var tags = d.tags.experience;
+    document.getElementById('expTags').innerHTML = tags.map(function (t) {
+      return '<span class="tag ' + t.type + '">' + t.label + '</span>';
+    }).join('');
+  }
+
+  function renderSkillTags() {
+    var tags = d.tags.skills;
+    document.getElementById('skillTags').innerHTML = tags.map(function (t) {
+      return '<span class="tag">' + t.label + '<span class="tag-src">' + t.source + '</span></span>';
+    }).join('');
+  }
+
+  function renderDevIntent() {
+    var dev = d.tags.development;
+    document.getElementById('devIntent').innerHTML =
+      '<div class="dev-intent">' +
+      '<div class="di-item"><div class="di-label">游戏热爱</div><div class="di-text">' + dev.passion + '</div></div>' +
+      '<div class="di-item"><div class="di-label">个人发展诉求</div><div class="di-text">' + dev.aspirations + '</div></div>' +
+      '<div class="di-item"><div class="di-label">当下满意度</div><div class="di-text">' + dev.satisfaction + '</div></div>' +
+      '</div>';
+  }
+
+  function init() {
+    renderHeader();
+    renderPerfHistory();
+    renderIcebergOverview();
+    renderP1Analysis();
+    renderProfessionalChart();
+    renderAIChart();
+    renderP2Analysis();
+    renderTastedRadar();
+    renderTastedLevels();
+    renderTraitLevels();
+    renderP3Analysis();
+    renderExperienceTags();
+    renderSkillTags();
+    renderDevIntent();
+  }
+
+  window.addEventListener('resize', function () {
+    if (professionalChartInstance) professionalChartInstance.resize();
+  });
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+  </script>
+</body>
+</html>
